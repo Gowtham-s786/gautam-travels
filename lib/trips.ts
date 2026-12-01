@@ -1,8 +1,6 @@
-import { trips as sampleTrips } from "@/lib/data";
 import { Trip, Departure } from "@/lib/types";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { createClient } from "@supabase/supabase-js";
-import { tripStore } from "@/lib/store";
 
 type DbTrip = {
   id: string; slug: string; code: string; title: string; destination: string; region: string | null;
@@ -42,28 +40,40 @@ function mapTrip(row: DbTrip, rows: DbDeparture[]): Trip {
 }
 
 export async function getTrips(): Promise<Trip[]> {
-  if (!isSupabaseConfigured()) return tripStore;
+  if (!isSupabaseConfigured()) return [];
   const supabase = catalogClient();
   const [{ data: dbTrips, error: tripsError }, { data: availability, error: departuresError }] = await Promise.all([
     supabase.from("trips").select("*").eq("published", true).order("title"),
     supabase.rpc("get_departure_availability", { p_trip_slug: null }),
   ]);
-  if (tripsError || departuresError) return tripStore;
+  if (tripsError || departuresError) return [];
   return ((dbTrips ?? []) as DbTrip[]).map((trip) => mapTrip(trip, ((availability ?? []) as DbDeparture[]).filter((departure) => departure.trip_id === trip.id)));
 }
 
 export async function getTripBySlug(slug: string): Promise<Trip | undefined> {
-  if (!isSupabaseConfigured()) return tripStore.find((trip) => trip.slug === slug);
+  if (!isSupabaseConfigured()) return undefined;
   const supabase = catalogClient();
   const [{ data: dbTrip, error: tripError }, { data: availability, error: departuresError }] = await Promise.all([
     supabase.from("trips").select("*").eq("slug", slug).eq("published", true).maybeSingle(),
     supabase.rpc("get_departure_availability", { p_trip_slug: slug }),
   ]);
-  if (tripError || departuresError) return tripStore.find((trip) => trip.slug === slug);
+  if (tripError || departuresError) return undefined;
   if (!dbTrip) return undefined;
   const trip = mapTrip(dbTrip as DbTrip, (availability ?? []) as DbDeparture[]);
-  const { data: pickupRows, error: pickupError } = await supabase.from("pickup_points").select("name, departures!inner(trip_id)").eq("departures.trip_id", (dbTrip as DbTrip & { id: string }).id);
+  const departureIds = trip.departures.map((departure) => departure.id);
+  if (departureIds.length === 0) return trip;
+  const { data: pickupRows, error: pickupError } = await supabase
+    .from("pickup_points")
+    .select("name,departure_id")
+    .in("departure_id", departureIds);
   if (pickupError) return trip;
+  const byDeparture: Record<string, string[]> = {};
+  for (const row of pickupRows ?? []) {
+    const list = byDeparture[row.departure_id] ?? [];
+    list.push(row.name);
+    byDeparture[row.departure_id] = list;
+  }
+  trip.pickupPointsByDeparture = byDeparture;
   trip.pickupPoints = [...new Set((pickupRows ?? []).map((row) => row.name))];
   return trip;
 }
