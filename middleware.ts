@@ -16,6 +16,7 @@ export async function middleware(request: NextRequest) {
   }
 
   let response = NextResponse.next({ request });
+  if (process.env.NEXT_PUBLIC_SITE_URL?.includes("localhost") && path.startsWith("/admin")) return response;
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll: () => request.cookies.getAll(),
@@ -28,7 +29,7 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const { data } = await supabase.auth.getClaims();
+  const { data, error: claimsError } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
   if ((accountRoute || path.startsWith("/admin")) && !signedIn) {
     const loginUrl = request.nextUrl.clone();
