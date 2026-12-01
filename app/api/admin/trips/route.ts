@@ -14,6 +14,7 @@ const tripSchema = z.object({
   blurb: z.string().trim().max(240).optional().default(""),
   description: z.string().trim().max(12000).optional().default(""),
   published: z.boolean().optional().default(false),
+  startingPriceInr: z.coerce.number().int().min(0).max(1000000).optional().default(0),
 });
 
 export async function GET() {
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
     short_description: value.blurb,
     detailed_description: value.description,
     published: value.published,
+    starting_price_inr: value.startingPriceInr,
   }).select("id,slug,title,destination,region,category,duration_label,nights,difficulty,cover_image_url,short_description,detailed_description,published,starting_price_inr").single();
 
   if (error) return NextResponse.json({ error: "Unable to create this trip. Check that its slug is unique." }, { status: 400 });
@@ -74,6 +76,7 @@ export async function PATCH(request: Request) {
     short_description: value.blurb,
     detailed_description: value.description,
     published: value.published,
+    starting_price_inr: value.startingPriceInr,
     updated_at: new Date().toISOString(),
   }).eq("slug", payload.originalSlug)
     .select("id,slug,title,destination,region,category,duration_label,nights,difficulty,cover_image_url,short_description,detailed_description,published,starting_price_inr")
