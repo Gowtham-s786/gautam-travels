@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Check, MessageCircle, Save } from "lucide-react";
 import { Button } from "@/components/button";
 
@@ -6,7 +7,8 @@ export const metadata = { title: "Seat hold" };
 
 export default async function ConfirmationPage({ searchParams }: { searchParams: Promise<{ reference?: string }> }) {
   const { reference: queryReference } = await searchParams;
-  const reference = queryReference || "GM-2026-DEMO01";
+  if (!queryReference?.trim()) notFound();
+  const reference = queryReference.trim();
   return <main className="pt-28"><section className="mx-auto max-w-2xl px-5 pb-24 text-center lg:px-8">
     <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-saffron/20 text-forest"><Check className="h-9 w-9" /></div>
     <p className="eyebrow mt-8 text-clay">Your trip is taking shape</p>
