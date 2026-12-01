@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowDown, ArrowRight, Compass, HeartHandshake, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/button";
 import { SectionHeading } from "@/components/section-heading";
