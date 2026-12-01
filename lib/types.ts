@@ -1,5 +1,5 @@
 export type TripCategory = "Weekend escape" | "Trek" | "Culture" | "Coastal";
-export type Difficulty = "Easy" | "Easy to moderate" | "Moderate";
+export type Difficulty = "Easy" | "Easy to moderate" | "Moderate" | "All levels";
 
 export type Departure = {
   id: string;
