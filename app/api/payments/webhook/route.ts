@@ -31,11 +31,26 @@ export async function POST(request: Request) {
 
   try {
     const event = JSON.parse(rawBody) as CapturedPaymentEvent;
+    const entity = event.payload?.payment?.entity;
+
+    if (event.event === "payment.failed") {
+      if (!entity?.order_id || entity.status !== "failed") {
+        return NextResponse.json({ error: "Malformed failed payment event." }, { status: 400 });
+      }
+      const supabase = createSupabaseAdminClient();
+      if (!supabase) return NextResponse.json({ error: "Secure booking service is not configured." }, { status: 503 });
+      const { error } = await supabase.from("payments")
+        .update({ status: "failed", updated_at: new Date().toISOString() })
+        .eq("provider", "razorpay")
+        .eq("provider_order_id", entity.order_id)
+        .in("status", ["created", "authorized"]);
+      if (error) return NextResponse.json({ error: "Unable to record failed payment." }, { status: 503 });
+      return NextResponse.json({ received: true });
+    }
+
     if (event.event !== "payment.captured") {
       return NextResponse.json({ received: true, ignored: true });
     }
-
-    const entity = event.payload?.payment?.entity;
     if (!entity?.id || !entity.order_id || !Number.isInteger(entity.amount) || entity.currency !== "INR" || entity.status !== "captured") {
       return NextResponse.json({ error: "Malformed captured payment event." }, { status: 400 });
     }
@@ -62,6 +77,7 @@ export async function POST(request: Request) {
       .maybeSingle();
 
     if (bookingError || !booking ||
+        order.status !== "paid" ||
         order.notes?.booking_id !== booking.id ||
         order.notes?.booking_reference !== booking.reference ||
         entity.amount !== booking.total_inr * 100 ||
