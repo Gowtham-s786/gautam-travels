@@ -1,18 +1,25 @@
 import { Booking, Enquiry, Trip } from "./types";
 import { trips as sampleTrips } from "./data";
 
-const globalStore = globalThis as typeof globalThis & { __gomadlersBookings?: Booking[]; __gomadlersEnquiries?: Enquiry[]; __gomadlersTrips?: Trip[] };
+const globalStore = globalThis as typeof globalThis & {
+  __gomadlersBookings?: Booking[];
+  __gomadlersEnquiries?: Enquiry[];
+  __gomadlersTrips?: Trip[];
+};
 
 export const bookingStore = globalStore.__gomadlersBookings ?? (globalStore.__gomadlersBookings = []);
 export const enquiryStore = globalStore.__gomadlersEnquiries ?? (globalStore.__gomadlersEnquiries = []);
-export const tripStore = globalStore.__gomadlersTrips ?? (globalStore.__gomadlersTrips = sampleTrips.map((trip) => ({ ...trip, departures: trip.departures.map((departure) => ({ ...departure })) })));
+export const tripStore = globalStore.__gomadlersTrips ?? (globalStore.__gomadlersTrips = sampleTrips.map((trip) => ({
+  ...trip,
+  departures: trip.departures.map((departure) => ({ ...departure })),
+})));
 
-export const createReference = () => `GM-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+export const createReference = () => "GM-" + new Date().getFullYear() + "-" + Math.random().toString(36).slice(2, 8).toUpperCase();
 
 export const storeSummary = () => ({
-  totalBookings: bookingStore.length + 48,
-  confirmedBookings: bookingStore.filter((b) => b.status === "confirmed").length + 42,
-  pendingBookings: bookingStore.filter((b) => b.status === "pending").length + 6,
-  revenue: bookingStore.reduce((sum, booking) => sum + booking.total, 0) + 482300,
-  newEnquiries: enquiryStore.filter((e) => e.status === "new").length + 8,
+  totalBookings: bookingStore.length,
+  confirmedBookings: bookingStore.filter((booking) => booking.status === "confirmed").length,
+  pendingBookings: bookingStore.filter((booking) => booking.status === "pending").length,
+  revenue: bookingStore.reduce((sum, booking) => sum + booking.total, 0),
+  newEnquiries: enquiryStore.filter((enquiry) => enquiry.status === "new").length,
 });
