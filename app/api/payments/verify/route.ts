@@ -52,11 +52,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Razorpay payment details do not match this booking." }, { status: 400 });
     }
 
-    if (payment.status !== "captured") {
+    if (order.status !== "paid" || payment.status !== "captured") {
       return NextResponse.json({
         error: payment.status === "authorized"
           ? "Payment is authorised but not captured yet. Your booking is not confirmed."
-          : "Payment has not been captured. Your booking is not confirmed.",
+          : "Payment and order are not both marked paid/captured. Your booking is not confirmed.",
         paymentStatus: payment.status,
       }, { status: 409 });
     }
