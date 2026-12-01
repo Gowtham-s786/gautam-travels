@@ -3,7 +3,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { createClient } from "@supabase/supabase-js";
 
 type DbTrip = {
-  id: string; slug: string; code: string; title: string; destination: string; region: string | null;
+  id: string; slug: string; code: string; title: string; destination: string; region: string | null; starting_price_inr: number | null;
   category: Trip["category"]; duration_label: string; nights: number; difficulty: Trip["difficulty"];
   cover_image_url: string | null; short_description: string; detailed_description: string;
   highlights: string[]; itinerary: Trip["itinerary"]; inclusions: string[]; exclusions: string[];
@@ -30,7 +30,7 @@ function mapTrip(row: DbTrip, rows: DbDeparture[]): Trip {
   return {
     slug: row.slug, code: row.code, title: row.title, destination: row.destination,
     region: row.region ?? "India", category: row.category, duration: row.duration_label,
-    nights: row.nights, difficulty: row.difficulty, price: departures[0]?.price ?? 0,
+    nights: row.nights, difficulty: row.difficulty, price: departures[0]?.price ?? row.starting_price_inr ?? 0,
     image: row.cover_image_url ?? "/images/trip-placeholder.jpg", accent: "#245443",
     description: row.detailed_description, blurb: row.short_description, departures,
     pickupPoints: [], highlights: row.highlights, itinerary: row.itinerary,
