@@ -24,7 +24,7 @@ export function Navbar() {
           {links.map(([label, href]) => <Link key={href} href={href} className="text-sm font-medium text-white/80 transition-colors hover:text-white">{label}</Link>)}
         </nav>
         <div className="hidden items-center gap-3 lg:flex">
-          <a href="https://wa.me/918000000000" target="_blank" rel="noreferrer" className="px-3 text-sm font-medium text-white/80 hover:text-white">WhatsApp</a>
+          <Link href="/contact" className="px-3 text-sm font-medium text-white/80 hover:text-white">Contact</Link>
           <Button href="/trips" variant="light" className="px-4 py-2.5">Join the tribe</Button>
         </div>
         <button className="rounded-full border border-white/25 p-2 text-white lg:hidden" onClick={() => setOpen(!open)} aria-label="Toggle navigation">{open ? <X /> : <Menu />}</button>
@@ -33,7 +33,7 @@ export function Navbar() {
         <div className="flex flex-col gap-1">
           {links.map(([label, href]) => <Link key={href} href={href} onClick={() => setOpen(false)} className="rounded-xl px-4 py-3 text-sm font-semibold text-ink hover:bg-sand">{label}</Link>)}
           <Link href="/account" onClick={() => setOpen(false)} className="rounded-xl px-4 py-3 text-sm font-semibold text-ink hover:bg-sand">My account</Link>
-          <a href="https://wa.me/918000000000" target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="rounded-xl px-4 py-3 text-sm font-semibold text-ink hover:bg-sand">WhatsApp the team</a>
+          <Link href="/contact" onClick={() => setOpen(false)} className="rounded-xl px-4 py-3 text-sm font-semibold text-ink hover:bg-sand">Contact the team</Link>
           <Button href="/trips" className="mt-2">Join the tribe</Button>
         </div>
       </div>}
