@@ -40,23 +40,38 @@ export async function POST(request: Request) {
     const now = Date.now();
     const { data: openPayment } = await supabase
       .from("payments")
-      .select("id,provider_order_id,amount_inr,created_at")
+      .select("id,provider_order_id,amount_inr,created_at,status")
       .eq("booking_id", booking.id)
       .eq("provider", "razorpay")
-      .eq("status", "created")
+      .in("status", ["created", "authorized"])
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
 
-    if (openPayment?.provider_order_id && now - new Date(openPayment.created_at).getTime() < 8 * 60 * 1000) {
-      return NextResponse.json({
-        keyId: process.env.RAZORPAY_KEY_ID,
-        orderId: openPayment.provider_order_id,
-        amount: openPayment.amount_inr * 100,
-        currency: "INR",
-        reference: booking.reference,
-        mode: "test",
-      });
+    if (openPayment?.status === "authorized") {
+      return NextResponse.json({ error: "A payment is already authorised for this booking. Please wait while its status is reconciled; do not start another payment." }, { status: 409 });
+    }
+
+    if (openPayment?.provider_order_id) {
+      let existingOrder: RazorpayOrder;
+      try {
+        existingOrder = await razorpayRequest<RazorpayOrder>("orders/" + encodeURIComponent(openPayment.provider_order_id));
+      } catch {
+        return NextResponse.json({ error: "We could not check the existing Razorpay order. Please wait and do not retry payment yet." }, { status: 503 });
+      }
+      if (existingOrder.status === "paid") {
+        return NextResponse.json({ error: "Razorpay reports this order as paid. Booking confirmation is being reconciled; do not pay again." }, { status: 409 });
+      }
+      if (now - new Date(openPayment.created_at).getTime() < 8 * 60 * 1000) {
+        return NextResponse.json({
+          keyId: process.env.RAZORPAY_KEY_ID,
+          orderId: openPayment.provider_order_id,
+          amount: openPayment.amount_inr * 100,
+          currency: "INR",
+          reference: booking.reference,
+          mode: "test",
+        });
+      }
     }
 
     if (openPayment) {
