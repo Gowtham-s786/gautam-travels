@@ -3,13 +3,25 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, CalendarDays, Check, ChevronDown, Clock3, MapPin, ShieldCheck, Users } from "lucide-react";
-import { Trip } from "@/lib/types";
+import { Departure, Trip } from "@/lib/types";
 import { formatCurrency, formatDate, getAvailability } from "@/lib/format";
 import { Button } from "./button";
 
 export function TripDetail({ trip }: { trip: Trip }) {
-  const [selected, setSelected] = useState(trip.departures.find((d) => d.status !== "sold-out") ?? trip.departures[0]);
+  const [selected, setSelected] = useState<Departure | undefined>(() => trip.departures.find((d) => d.status !== "sold-out") ?? trip.departures[0]);
   const [openDay, setOpenDay] = useState(0);
+  if (!selected) {
+    return <main className="pt-28"><section className="mx-auto max-w-4xl px-5 pb-24">
+      <Link href="/trips" className="text-sm font-semibold text-forest">← All experiences</Link>
+      <div className="mt-8 rounded-[2rem] bg-white p-8 shadow-soft md:p-12">
+        <p className="eyebrow text-clay">{trip.category} · {trip.region}</p>
+        <h1 className="mt-4 font-display text-5xl tracking-[-.05em]">{trip.title}</h1>
+        <p className="mt-4 text-sm leading-7 text-ink/60">{trip.description}</p>
+        <p className="mt-8 rounded-2xl bg-sand/60 p-5 text-sm leading-6 text-ink/65">Upcoming dates and prices for this experience have not been published yet. Send an enquiry and the GoMadlers team can share details when the schedule is confirmed.</p>
+        <Button href="/contact" className="mt-6">Ask about this experience</Button>
+      </div>
+    </section></main>;
+  }
   const seats = getAvailability(selected.seatsTotal, selected.seatsBooked);
   return <main className="pt-20">
     <section className="mx-auto max-w-7xl px-5 pt-8 lg:px-8"><Link href="/trips" className="inline-flex items-center gap-2 text-sm font-semibold text-ink/55 hover:text-forest"><ArrowLeft className="h-4 w-4" /> All trips</Link><div className="mt-8 grid gap-5 lg:grid-cols-[1.3fr_.7fr]"><div className="relative min-h-[440px] overflow-hidden rounded-[2rem] lg:min-h-[585px]"><img src={trip.image} alt={`${trip.title} in ${trip.destination}`} className="absolute inset-0 h-full w-full object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-ink/10" /><div className="absolute bottom-7 left-7 right-7 text-white lg:bottom-10 lg:left-10"><p className="eyebrow mb-3 text-saffron">{trip.category} · {trip.region}</p><h1 className="max-w-2xl font-display text-5xl leading-[.95] tracking-[-.05em] md:text-7xl">{trip.title}</h1><p className="mt-4 flex items-center gap-2 text-sm text-white/75"><MapPin className="h-4 w-4" />{trip.destination}</p></div></div><div className="flex flex-col justify-between rounded-[2rem] bg-forest p-7 text-white lg:p-9"><div><p className="eyebrow text-white/50">Your next reset</p><p className="mt-7 font-display text-3xl leading-tight">{trip.blurb}</p><div className="mt-8 grid grid-cols-2 gap-y-5 border-t border-white/15 pt-6 text-sm"><span className="flex items-center gap-2 text-white/65"><Clock3 className="h-4 w-4 text-saffron" />{trip.duration}</span><span className="flex items-center gap-2 text-white/65"><ShieldCheck className="h-4 w-4 text-saffron" />{trip.difficulty}</span><span className="flex items-center gap-2 text-white/65"><Users className="h-4 w-4 text-saffron" />{seats} seats left</span><span className="flex items-center gap-2 text-white/65"><CalendarDays className="h-4 w-4 text-saffron" />{trip.departures.length} dates</span></div></div><div className="mt-12 border-t border-white/15 pt-6"><p className="text-xs uppercase tracking-[.14em] text-white/50">from</p><p className="mt-1 text-3xl font-semibold">{formatCurrency(selected.price)} <span className="text-sm font-normal text-white/55">/ person</span></p><Button href={`/checkout?trip=${trip.slug}&departure=${selected.id}`} variant="light" className="mt-6 w-full">Book this trip</Button></div></div></div></section>
