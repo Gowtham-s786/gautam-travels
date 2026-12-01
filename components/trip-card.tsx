@@ -24,7 +24,7 @@ export function TripCard({ trip }: { trip: Trip }) {
           <span className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-forest" />{trip.destination}</span>
           <span className="flex items-center gap-2"><CalendarDays className="h-3.5 w-3.5 text-forest" />{departure ? formatDate(departure.date, { day: "numeric", month: "short" }) : "Dates coming soon"}</span>
           <span className="flex items-center gap-2"><Users className="h-3.5 w-3.5 text-forest" />{trip.difficulty}</span>
-          <span className="text-right font-semibold text-forest">{departure ? "From " + formatCurrency(departure.price) : "Schedule to be announced"}</span>
+          <span className="text-right font-semibold text-forest">{trip.price > 0 ? "From " + formatCurrency(departure?.price ?? trip.price) : "Schedule to be announced"}</span>
         </div>
         <div className="mt-5 flex items-center justify-between border-t border-ink/10 pt-4">
           <span className="text-xs font-semibold text-ink/50">{departure && seats !== null ? (seats === 0 ? "Sold out" : seats <= 5 ? seats + " seats left" : "Open for booking") : "Enquire for updates"}</span>
