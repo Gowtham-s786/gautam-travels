@@ -1,11 +1,13 @@
-import { Booking, Enquiry } from "./types";
+import { Booking, Enquiry, Trip } from "./types";
+import { trips as sampleTrips } from "./data";
 
-const globalStore = globalThis as typeof globalThis & { __gautamBookings?: Booking[]; __gautamEnquiries?: Enquiry[] };
+const globalStore = globalThis as typeof globalThis & { __gomadlersBookings?: Booking[]; __gomadlersEnquiries?: Enquiry[]; __gomadlersTrips?: Trip[] };
 
-export const bookingStore = globalStore.__gautamBookings ?? (globalStore.__gautamBookings = []);
-export const enquiryStore = globalStore.__gautamEnquiries ?? (globalStore.__gautamEnquiries = []);
+export const bookingStore = globalStore.__gomadlersBookings ?? (globalStore.__gomadlersBookings = []);
+export const enquiryStore = globalStore.__gomadlersEnquiries ?? (globalStore.__gomadlersEnquiries = []);
+export const tripStore = globalStore.__gomadlersTrips ?? (globalStore.__gomadlersTrips = sampleTrips.map((trip) => ({ ...trip, departures: trip.departures.map((departure) => ({ ...departure })) })));
 
-export const createReference = () => `GT-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+export const createReference = () => `GM-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
 
 export const storeSummary = () => ({
   totalBookings: bookingStore.length + 48,

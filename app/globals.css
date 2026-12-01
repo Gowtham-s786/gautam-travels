@@ -12,3 +12,6 @@ button, input, select, textarea { font: inherit; }
 .grain { background-size: 8px 8px; opacity: .18; }
 .eyebrow { font-size: .68rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
 .focus-ring:focus-visible { outline: 3px solid #ef9f43; outline-offset: 3px; }
+.marquee-track { animation: marquee 28s linear infinite; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }

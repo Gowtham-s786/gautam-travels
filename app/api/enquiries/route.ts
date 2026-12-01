@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { enquirySchema } from "@/lib/validation";
 import { enquiryStore } from "@/lib/store";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServerClient, isSupabaseNetworkError } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
   try {
@@ -21,8 +21,8 @@ export async function POST(request: Request) {
         trip_id: tripId, travellers: parsed.data.travellers ?? null,
         preferred_date: parsed.data.preferredDate || null, message: parsed.data.message,
       }).select("id").single();
-      if (error) return NextResponse.json({ error: "Unable to save your enquiry right now." }, { status: 503 });
-      return NextResponse.json({ id: enquiry.id, message: "Enquiry received" }, { status: 201 });
+      if (!error) return NextResponse.json({ id: enquiry.id, message: "Enquiry received" }, { status: 201 });
+      if (!isSupabaseNetworkError(error)) return NextResponse.json({ error: "Unable to save your enquiry right now." }, { status: 503 });
     }
     const enquiry = { id: `ENQ-${Date.now()}`, ...parsed.data, status: "new" as const, createdAt: new Date().toISOString() };
     enquiryStore.push(enquiry);

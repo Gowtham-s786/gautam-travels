@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { bookingSchema } from "@/lib/validation";
 import { bookingStore, createReference } from "@/lib/store";
 import { getTrip } from "@/lib/data";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServerClient, isSupabaseNetworkError } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
   try {
@@ -21,11 +21,11 @@ export async function POST(request: Request) {
         p_customer_phone: parsed.data.customer.phone,
         p_coupon_code: parsed.data.coupon ?? null,
       });
-      if (error) {
+      if (error && !isSupabaseNetworkError(error)) {
         const status = /not enough seats|unavailable|expired|limit|minimum/i.test(error.message) ? 409 : 400;
         return NextResponse.json({ error: status === 409 ? "That departure or coupon is no longer available. Please refresh and try again." : "We could not create this booking. Please check your details." }, { status });
       }
-      return NextResponse.json({ ...data, mode: "supabase_hold" }, { status: 201 });
+      if (!error) return NextResponse.json({ ...data, mode: "supabase_hold" }, { status: 201 });
     }
 
     const trip = getTrip(parsed.data.tripSlug);

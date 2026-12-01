@@ -7,7 +7,7 @@ export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) {
-    if (!accountRoute && !path.startsWith("/admin")) return NextResponse.next({ request });
+    if (!accountRoute) return NextResponse.next({ request });
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/account/login";
     loginUrl.searchParams.set("next", path);

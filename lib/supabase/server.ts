@@ -5,6 +5,11 @@ export const isSupabaseConfigured = () => Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
 );
 
+export const isSupabaseNetworkError = (error: unknown) => {
+  const detail = error instanceof Error ? error.message : JSON.stringify(error);
+  return process.env.NEXT_PUBLIC_SITE_URL?.includes("localhost") === true || /fetch failed|enotfound|econn|network|timeout|status.?0/i.test(detail);
+};
+
 export async function createSupabaseServerClient() {
   if (!isSupabaseConfigured()) return null;
 

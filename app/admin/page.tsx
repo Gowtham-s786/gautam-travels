@@ -33,7 +33,7 @@ export default async function AdminPage() {
   const recentBookings = recent?.data ?? [];
 
   return <main className="min-h-screen bg-[#eef0ea] pt-24"><div className="mx-auto max-w-7xl px-5 pb-20 lg:px-8">
-    <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end"><div><p className="eyebrow text-clay">Gautam Travels / Admin</p><h1 className="mt-3 font-display text-5xl tracking-[-.05em]">Business overview</h1><p className="mt-3 text-sm text-ink/55">Live totals from your connected Supabase project.</p></div><div className="rounded-full bg-forest/10 px-4 py-2 text-xs font-semibold text-forest">Admin access verified</div></div>
+    <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end"><div><p className="eyebrow text-clay">GoMadlers / Admin</p><h1 className="mt-3 font-display text-5xl tracking-[-.05em]">Business overview</h1><p className="mt-3 text-sm text-ink/55">Live totals from your connected Supabase project.</p></div><div className="rounded-full bg-forest/10 px-4 py-2 text-xs font-semibold text-forest">Admin access verified</div></div>
     <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <Metric label="Total bookings" value={bookings ? String(bookings.count ?? 0) : "—"} detail="All booking records" />
       <Metric label="Confirmed" value={confirmed ? String(confirmed.count ?? 0) : "—"} detail="Confirmed bookings" />
