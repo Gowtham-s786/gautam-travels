@@ -156,7 +156,8 @@ export function CheckoutForm({ trip, departureId }: { trip: Trip; departureId?: 
                 setNeedsReconciliation(true);
                 setError("Payment was submitted but the server could not finish confirmation. Do not pay again. Contact GoMadlers with reference " + hold.reference + ".");
               } else {
-                setError(verified.error || "Payment verification failed. Do not retry until the payment status is checked.");
+                setNeedsReconciliation(true);
+                setError((verified.error || "Payment verification failed.") + " Do not pay again until the status is checked.");
               }
               setSubmitting(false);
               return;
