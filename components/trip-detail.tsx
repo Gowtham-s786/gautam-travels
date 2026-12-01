@@ -17,7 +17,7 @@ export function TripDetail({ trip }: { trip: Trip }) {
         <p className="eyebrow text-clay">{trip.category} · {trip.region}</p>
         <h1 className="mt-4 font-display text-5xl tracking-[-.05em]">{trip.title}</h1>
         <p className="mt-4 text-sm leading-7 text-ink/60">{trip.description}</p>
-        <p className="mt-8 rounded-2xl bg-sand/60 p-5 text-sm leading-6 text-ink/65">Upcoming dates and prices for this experience have not been published yet. Send an enquiry and the GoMadlers team can share details when the schedule is confirmed.</p>
+        <p className="mt-8 rounded-2xl bg-sand/60 p-5 text-sm leading-6 text-ink/65">Upcoming departure dates have not been published yet. The current listed starting price is {trip.price > 0 ? <strong>{formatCurrency(trip.price)} per person</strong> : "available on enquiry"}. Contact the team to confirm the next calendar departure and final price.</p>
         <Button href="/contact" className="mt-6">Ask about this experience</Button>
       </div>
     </section></main>;
