@@ -28,6 +28,7 @@ export type Trip = {
   blurb: string;
   departures: Departure[];
   pickupPoints: string[];
+  pickupPointsByDeparture?: Record<string, string[]>;
   highlights: string[];
   itinerary: { day: string; title: string; description: string }[];
   inclusions: string[];
