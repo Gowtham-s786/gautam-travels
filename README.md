@@ -1,21 +1,17 @@
 # GoMadlers Tribe
 
-GoMadlers Tribe is a responsive Next.js travel and outdoor-experience site for guided treks, weekend trips, fitness experiences and private groups from Bengaluru. It includes a public catalogue, trip detail pages, checkout seat holds, Supabase-backed authentication and bookings, and an admin control panel.
+GoMadlers Tribe is a Next.js travel and outdoor-experience platform for treks, weekend trips and group experiences starting from Bengaluru.
 
-The visual direction is inspired by the reference site you shared, but the brand, copy and content are original to GoMadlers.
+## Local development
 
-## Run locally
-
-Requirements: Node.js 20+ and pnpm.
+Requirements: Node.js 22+ and pnpm.
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
-
-For a production-style local check:
+Production build checks:
 
 ```bash
 pnpm lint
@@ -25,29 +21,21 @@ pnpm start
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local` and fill in the values you have:
+Copy `.env.example` to `.env.local`.
 
-```env
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
-RAZORPAY_KEY_ID=
-RAZORPAY_KEY_SECRET=
-RAZORPAY_WEBHOOK_SECRET=
-```
+- `NEXT_PUBLIC_SITE_URL`: public base URL.
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: browser-safe Supabase connection values.
+- `SUPABASE_SECRET_KEY`: server-only Supabase secret key used by booking and payment endpoints. Never prefix this with `NEXT_PUBLIC_`, commit it or send it in chat.
+- `RAZORPAY_KEY_ID`: must start with `rzp_test_` for this code path.
+- `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`: server-only test credentials.
 
-The checked-in `.env.local` currently points at the connected Supabase project. Keep it private and never commit it.
+The payment endpoints intentionally refuse to run without all three Razorpay test values and the Supabase secret key.
 
 ## Supabase
 
-The schema and starter catalogue are in `supabase/migrations/20261118093648_gautam_travels_initial.sql`. It creates:
+The database migrations under `supabase/migrations` create the trip catalogue, departures, pickup points, bookings, payments, enquiries, Auth profiles and access policies.
 
-- trips, departures, pickup points and coupons;
-- bookings, payments and enquiries;
-- Supabase Auth profiles and admin allowlisting;
-- RLS policies and transactional booking-hold functions.
-
-To grant admin access after registering an account at `/account/register`, run this in the Supabase SQL editor:
+After creating an account at `/account/register`, add the account as an administrator in Supabase SQL Editor:
 
 ```sql
 insert into public.admin_users (user_id)
@@ -56,46 +44,35 @@ where lower(email) = lower('your-admin-email@example.com')
 on conflict (user_id) do nothing;
 ```
 
-Then sign in at `/account/login` and open `/admin`.
+Then sign in and visit `/admin`.
 
-## Admin control panel
+The catalogue currently includes six experiences carried over from the public Nomadller's Tribe listing, with their published starting prices. The source site says to confirm the next calendar departure with the team, so no new departure dates or seat counts have been invented. Add confirmed future dates, prices, seat capacity and departure-specific pickup points before enabling bookings.
 
-The admin area includes:
+## Razorpay test integration
 
-- `/admin` — bookings, confirmed count, captured revenue and new-enquiry totals;
-- `/admin/trips` — create or edit experience copy, cover image, difficulty and published status;
-- `/admin/bookings` — latest booking records and statuses;
-- `/admin/enquiries` — review enquiries and move them between new, in progress and resolved.
+The application includes server-side test order creation, checkout-signature verification, provider status checks and signed webhooks.
 
-With Supabase configured, these changes persist in the database. Without Supabase, the app runs in local demo mode with in-memory data for previewing the UI.
+Configure these values only in Vercel Preview first:
 
-## Publish it on Vercel
+- `SUPABASE_SECRET_KEY`
+- `RAZORPAY_KEY_ID` (Razorpay test key)
+- `RAZORPAY_KEY_SECRET`
+- `RAZORPAY_WEBHOOK_SECRET`
 
-1. Create a GitHub repository, for example `gomadlers-tribe`.
-2. From this folder, run:
+Configure the Razorpay webhook URL as `https://<preview-domain>/api/payments/webhook` and subscribe to `payment.captured` and `payment.failed`. Test successful, failed, abandoned, expired-hold and duplicate-webhook cases before adding live credentials. This repository deliberately rejects live Razorpay key IDs.
 
-   ```bash
-   git add app components lib middleware.ts tsconfig.json README.md .env.example
-   git commit -m "Build GoMadlers Tribe travel platform"
-   git branch -M main
-   git remote add origin https://github.com/YOUR_USERNAME/gomadlers-tribe.git
-   git push -u origin main
-   ```
+## Vercel and domain
 
-   If `origin` already points to the right repository, use `git push -u origin main` without adding it again.
+The linked Vercel project is configured for Next.js, Node 22 and `pnpm run build`. Keep Preview variables separate from Production. Add `https://<preview-domain>/auth/callback` to Supabase Auth's allowed redirect URLs. Add `https://gomadlers.com/auth/callback` after the custom domain is verified.
 
-3. Go to [vercel.com](https://vercel.com), choose **Add New → Project**, import the GitHub repository, and keep the framework as **Next.js**.
-4. Add these Vercel environment variables:
+The requested domain is `gomadlers.com`. It must be registered in your name and have the DNS records Vercel provides before it can serve the site. The custom domain should remain attached to the preview branch until the catalogue, admin, auth and payment tests pass.
 
-   - `NEXT_PUBLIC_SITE_URL` — your eventual public URL;
-   - `NEXT_PUBLIC_SUPABASE_URL`;
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`;
-   - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` once payment is configured.
+## Launch checklist
 
-5. Deploy. Vercel gives you a public `*.vercel.app` URL immediately.
-6. In Supabase Auth → URL Configuration, add the Vercel URL to **Site URL** and add `https://YOUR-VERCEL-DOMAIN/auth/callback` to **Redirect URLs**.
-7. To use `gomadlers.com`, buy the domain from a registrar, add it under Vercel **Settings → Domains**, and copy the DNS records Vercel shows into the registrar. Set `NEXT_PUBLIC_SITE_URL=https://gomadlers.com` and redeploy.
-
-## What still needs your accounts
-
-The app is buildable and deployable, but I cannot publish to your GitHub/Vercel/Supabase accounts or register `gomadlers.com` without those accounts being connected to this workspace. Checkout currently creates and tracks a 10-minute seat hold; add Razorpay credentials and a server-side order/webhook implementation before accepting real money. Review trip dates, prices, contact details, legal text and images before launch.
+- Confirm experience content, starting prices, inclusions, cancellation terms and permitted routes with the operating team.
+- Publish future departures and their pickup points.
+- Add the administrator account and finish trip/booking/enquiry management screens.
+- Add the four server-only test/payment environment variables and complete test payments.
+- Configure Supabase Auth redirect URLs and email delivery.
+- Validate the domain and DNS records.
+- Complete a prelaunch booking, security and mobile-browser review before switching the domain to Production.
